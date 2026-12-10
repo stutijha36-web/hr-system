@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block title %}Review report{% endblock %}
+{% block content %}
+{{ page_head("Report by " ~ report.name, report.report_date) }}
+
+<div class="card mb-3"><div class="card-body">
+  <dl class="kv">
+    <dt>Hours worked</dt><dd>{{ report.hours_worked }}</dd>
+    <dt>Description</dt><dd>{{ report.description }}</dd>
+    <dt>Completed tasks</dt><dd>{{ report.completed_tasks or '-' }}</dd>
+    <dt>Pending work</dt><dd>{{ report.pending_work or '-' }}</dd>
+  </dl>
+</div></div>
+
+<div class="card"><div class="card-body">
+  <h5>Admin review</h5>
+  <form method="post">
+    <textarea name="comment" class="form-control mb-3" rows="3" required>{{ report.admin_comment or '' }}</textarea>
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary">Save review</button>
+      <a href="{{ url_for('workreports.admin_reports') }}" class="btn btn-secondary">Back</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

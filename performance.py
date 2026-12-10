@@ -1,0 +1,67 @@
+from datetime import date
+from flask import Blueprint,render_template,request,redirect,url_for,flash,session
+from database import get_db
+from helpers import admin_required,employee_required,get_month,attendance_summary,notify
+
+bp=Blueprint("performance",__name__)
+
+def performance_metrics(db,user_id,month):
+    t=db.execute(
+        "SELECT COUNT(*) AS total," "COUNT(*) FILTER (WHERE status='Completed') AS done," "COUNT(*) FILTER (WHERE status='Completed' AND completed_on <=deadline) AS ontime," "AVG (CASE WHEN status='Completed' THEN (completed_on::date-start_date::date)END)AS avg_days"
+        "FROM tasks WHERE assigned_to=? AND LEFT(deadline,7)=?"(user_id,month)).fetchone()
+    reports=db.execute("SELECT COUNT(*) FROM work_reports WHERE user_id=? AND LEFT (report_date,7)=?",(user_id,month)).fetchone[0]
+    review=db.execute("SELECT * FROM performance_reviews WHERE user_id=? AND month=?",(user_id,month)).fetchone()
+    att=attendance_summary(db,user_id,month)
+    total,done=t["total"],t["done"]
+    return{"total":total,"completed":done,"pending":total-done,"on_time":t["ontime"],"completion_pct":round(done*100/total,1)if total else 0,
+           "avg_days":round(float(t["avg_days"]),1)if t["avg_days"]is not None else None,"reports":reports,"present":att["present"],"working_days":att["working_days"],"rating":review["rating"] if review else None,"remarks":review["remarks"]if review else None,}
+
+#admin
+@bp.route("/admin/performance")
+@admin_required
+def admin_performance():
+    db=get_db
+    month=get_month(request.args.get("month"))
+    employees=db.execute("SELECT id,name FROM users WHERE role='employee' ORDER BY name").fetchall()
+    rows=[{"id":e["id"],"name":e["name"],**performance_metrics(db,e["id"],month)}for e in employees]
+    return render_template("performance_admin.html",rows=rows,month=month)
+
+@bp.route("/admin?performance/<int:user_id>",methods=["GET","POST"])
+@admin_required
+def performance_detail_admin(user_id):
+    db=get_db()
+    month=get_month(request.args.get("month")or request.form.get("month"))
+    user=db.execute("SELECT * FROM users WHERE id=? AND role='employee'",(user_id,)).fetchone()
+    if user is None:
+        flash("Employee not found..","danger")
+        return redirect(url_for("performance.admin_performance"))
+
+    if request.method=="POST":
+        remarks=request.form.get("remarks,"" ").strip()
+        rating=request.form.get("rating"," ")
+        if not rating.isdigit()or not 1<= int(rating)<=5:
+            flash("Rating must be a number between 1 to 5","danger")
+        else:
+            db.execute("INSERT INTO performance_reviews(user_id,month,rating,remarks,reviewed_on)" "VALUES(?,?,?,?,?) ON CONFLICT(user_id,month) DO UPDATE SET" "rating=excluded.rating,remarks=ecxluded.remarks,reviewed_on=excluded.reviewed_on",
+            (user_id,month,int(rating),remarks,date.today().isoformat()))
+
+            notify(db,user_id,f"Your performance rating for{month}is {rating}/5")
+            db.commit()
+            flash("Rating saved","success")
+            return redirect(url_for("performance.performance_detail_admin",user_id=user_id,month=month))
+
+        reports=db.execute("SELECT * FROM work_reports WHERE user _id=? AND LEFT(report_date,7)=?" "ORDER BY report_date DESC",(user_id,month)).fetchall()
+        return render_template("performance_detail.html", is_admin=True,person=user,month=month,m=performance_metrics(db,user_id,month),reports=reports)
+
+
+#employee
+@bp.route("/performance")
+@employee_required
+def my_performance():
+    db=get_db
+    uid=session["user_id"]
+    month=get_month(request.args.get("month"))
+    user=db.execute("SELECT * FROM users WHERE id=?",(uid,)).fetchone()
+    reports=db.execute("SELECT * FROM work_report WHERE user_id=? AND LEFT(report_date,7)=?" "ORDER BY report_date DESC",(uid,month)).fetchall()
+
+    return render_template("performance_detail.html",is_admin=False,person=user,month=month,m=performance_metrics(db,uid,month),reports=reports)

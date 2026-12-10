@@ -1,0 +1,43 @@
+{# Small reusable pieces. Other pages import them with:  {% from "macros.html" import badge %} #}
+
+{# Page title bar. Use {{ page_head("Small label", "Big title") }}
+   or {% call page_head(...) %} buttons {% endcall %} to add buttons on the right #}
+{% macro page_head(eyebrow, title) %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">{{ eyebrow }}</div>
+    <h1>{{ title }}</h1>
+  </div>
+  {% if caller is defined %}<div class="page-actions">{{ caller() }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{# Coloured status pill: Approved, Pending, Late ... #}
+{% macro badge(s) %}
+{% set kinds = {'Approved':'ok','Completed':'ok','Present':'ok','Paid':'ok',
+                'Pending':'warn','Late':'warn',
+                'In Progress':'info',
+                'Rejected':'bad',
+                'Unpaid':'idle'} %}
+<span class="pill pill-{{ kinds.get(s, 'idle') }}">{{ s }}</span>
+{% endmacro %}
+
+{# Row of number cards. Give it a dictionary: {"Employees": 5, "Present": 3} #}
+{% macro stat_cards(stats) %}
+<div class="stats">
+  {% for label, value in stats.items() %}
+  <div class="stat"><div class="label">{{ label }}</div><div class="value">{{ value }}</div></div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{# Shows green / red / yellow messages like "Employee added." #}
+{% macro flashes() %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+  <div class="alert alert-{{ category }} alert-dismissible fade show">{{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+{% endwith %}
+{% endmacro %}

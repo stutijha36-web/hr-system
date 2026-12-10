@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block title %}Apply for leave{% endblock %}
+{% block content %}
+{{ page_head("Time off","Apply for leave")}}
+
+<div class="card mb-3"><div class="card-body py-3">
+    {% for b in balances %}<span class="pill pill-ok me-2">{{b.name}}:{{b.left}}left</span>{% endfor %}
+    </div>
+</div>
+<div class="card"><div class="card-body">
+    <form method="post" class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Leave type</label>
+            <select name="leave_type_id" class="form-select" required>
+                <option value="">Choose...</option>
+                {% for t in types %}<option value="{{ t.id}}" {{'selected' if form.leave_type_id == t.id|string }}>{{ t.name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">From</label>
+            <input type="date" name="start_date" class="form-control" value="{{ form.start_date or ''}}" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">To</label>
+            <input class="date" name="end_date" class="form-control" value="{{ form.end_date or ''}}" required>
+        </div>
+        <div class="col-12">
+            <label class="form-label">Reason</label>
+            <input class="reason" class="fprm-control" rows="3" required minlength="5">{{ form.reason or ''}}</textarea>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button class="btn btn-primary">Submit request</button>
+            <a href="{{ url_for('leaves.my_leaves')}}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div></div>
+{% endblock %}

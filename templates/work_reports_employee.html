@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block title %}Daily report{% endblock %}
+{% block content %}
+{{ page_head("Your work", "Daily work report") }}
+
+<div class="card mb-4"><div class="card-body">
+<form method="post" class="row g-3">
+  <div class="col-md-6">
+    <label class="form-label">Date</label>
+    <input type="date" name="report_date" class="form-control" value="{{ form.report_date }}" max="{{ today }}" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Work time (hours)</label>
+    <input type="number" step="0.5" min="0.5" max="24" name="hours_worked" class="form-control" value="{{ form.hours_worked or '' }}" required>
+  </div>
+  <div class="col-12">
+    <label class="form-label">Work description</label>
+    <textarea name="description" class="form-control" rows="3" required minlength="10">{{ form.description or '' }}</textarea>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Completed tasks</label>
+    <textarea name="completed_tasks" class="form-control" rows="2">{{ form.completed_tasks or '' }}</textarea>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Pending work</label>
+    <textarea name="pending_work" class="form-control" rows="2">{{ form.pending_work or '' }}</textarea>
+  </div>
+  <div class="col-12"><button class="btn btn-primary">Submit report</button></div>
+</form>
+</div></div>
+
+<h5>Previous reports</h5>
+{% for r in reports %}
+<div class="card mb-2"><div class="card-body">
+  <div class="d-flex justify-content-between">
+    <b>{{ r.report_date }}</b><span class="pill pill-idle">{{ r.hours_worked }} hours</span>
+  </div>
+  <p class="mb-1 mt-2">{{ r.description }}</p>
+  {% if r.completed_tasks %}<small><b>Completed:</b> {{ r.completed_tasks }}</small><br>{% endif %}
+  {% if r.pending_work %}<small><b>Pending:</b> {{ r.pending_work }}</small><br>{% endif %}
+  {% if r.admin_comment %}<div class="alert alert-info mt-2 mb-0 py-2"><b>Admin:</b> {{ r.admin_comment }}</div>{% endif %}
+</div></div>
+{% else %}
+<div class="empty">No reports yet.</div>
+{% endfor %}
+{% endblock %}

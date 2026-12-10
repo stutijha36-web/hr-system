@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block title %}My leaves {% endblock %}
+{% block content %}
+{% call page_head("Time off","My leaves")%}
+    <a href="{{url_for('leaves.apply_leaves')}}" class="btn btn-primary">Apply for leave</a>
+{% endcall %}
+
+<h5>Leave balance this year</h5>
+<div class="stats">
+    {% for b in balances %}
+    <div class="stat">
+        <div class="label">{{b.name}}</div>
+        <div class="value"><b>{{b.left}}</b></div>
+        <small class="text-muted">{{ b.used }}used of {{ b.allowed }} days</small>
+    </div>
+    {% endfor %}
+
+</div>
+
+<h5> Leave history</h5>
+<div class="table-responsive"><table class="table">
+    <thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Admin Remarks</th></tr></thead>
+    <tbody>
+    {% for l in history %}
+        <tr><td>{{ l.type}}</td><td>{{l.start_date}}</td><td>{{l.end_date}}</td><td>{{l.days}}</td>
+        <td>{{l.reason}}<td>{{ badge(l.status)}}</td><td>{{l.admin_remark or '-'}}</td></tr>
+    {% else %}
+        <tr><td colspan="7" class="empty">No leave requests yet</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

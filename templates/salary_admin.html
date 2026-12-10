@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, badge %}
+{% block title %}Salary management{% endblock %}
+{% block content %}
+{{ page_head("Insights and pay", "Salary management") }}
+
+<h5>1. Salary details</h5>
+<div class="table-responsive mb-4"><table class="table align-middle">
+  <thead><tr><th>Employee</th><th>Basic</th><th>Allowances</th><th>Deductions</th><th></th></tr></thead>
+  <tbody>
+  {% for d in details %}
+    <tr>
+      <td><b>{{ d.name }}</b></td>
+      <td>{{ d.basic if d.basic is not none else '-' }}</td>
+      <td>{{ d.allowances if d.basic is not none else '-' }}</td>
+      <td>{{ d.deductions if d.basic is not none else '-' }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('salary.edit_salary', user_id=d.id) }}">{{ 'Edit' if d.basic is not none else 'Add' }}</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">No employees yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+<h5>2. Monthly salary slips</h5>
+<form method="get" class="row g-2 mb-2">
+  <div class="col-auto"><input type="month" name="month" value="{{ month }}" class="form-control"></div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Show month</button></div>
+</form>
+<form method="post" action="{{ url_for('salary.generate_slips') }}" class="mb-3">
+  <input type="hidden" name="month" value="{{ month }}">
+  <button class="btn btn-primary">Generate slips for {{ month }}</button>
+  <div class="text-muted small mt-2">Salary = (basic &divide; working days &times; present days) + allowances &minus; deductions</div>
+</form>
+
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Employee</th><th>Present / Working</th><th>Net salary</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for s in slips %}
+    <tr>
+      <td>{{ s.name }}</td><td>{{ s.present_days }} / {{ s.working_days }}</td>
+      <td><b>{{ '%.2f'|format(s.net_salary) }}</b></td><td>{{ badge(s.status) }}</td>
+      <td class="text-nowrap text-end">
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('salary.view_slip', slip_id=s.id) }}">View slip</a>
+        <form method="post" class="d-inline" action="{{ url_for('salary.set_slip_status', slip_id=s.id) }}">
+          {% if s.status == 'Unpaid' %}<button name="status" value="Paid" class="btn btn-sm btn-success">Mark paid</button>
+          {% else %}<button name="status" value="Unpaid" class="btn btn-sm btn-warning">Mark unpaid</button>{% endif %}
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">No slips for this month yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

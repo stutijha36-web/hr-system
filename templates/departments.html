@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block title %}Departments {% endblock %}
+{% block content %}
+{{ page_head("People","Departments")}}
+
+<div class="card mb-4"><div class="card-body">
+    <form method="post" class="row g-2 align-items-end">
+        <div class="col-sm-8 col-md-6">
+            <label class="form-label">New department</label>
+            <input type="text" name="name" class="form-control" placeholder="For example: Finance" required minlength="2" maxlength="50">
+
+        </div>
+        <div class="col-auto"><button class="btn btn-primary">Add department</button></div>
+
+    </form>
+</div></div>
+
+<div class="table-responsive"><table class="table">
+    <thead><tr><th>#</th><th>Name</th><th>Employees</th></tr></thead>
+    <tbody>
+        {% for d in departments %}
+        <tr>
+            <td>{{loop.index}}</td><td><b>{{ d.name}}</b></td><td>{{ d.total}}</td>
+            <td class="text-end">
+                <form method="post" action="{{url_for('admin.delete_department',dept_id=d.id)}}"
+                        onsubmit="return confirm('Delete this departemt?')">
+                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+            </td>
+        </tr>
+        {% else %}
+            <tr><td colspan="4 " class="empty">No departments yet</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+</div>
+{% endblock %}

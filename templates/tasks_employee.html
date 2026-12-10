@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, badge %}
+{% block title %}My tasks{% endblock %}
+{% block content %}
+{{ page_head("Your work", "My tasks") }}
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Task</th><th>Start</th><th>Deadline</th><th>Status</th><th>Update status</th></tr></thead>
+  <tbody>
+  {% for t in tasks %}
+    <tr>
+      <td><b>{{ t.title }}</b><br><small class="text-muted">{{ t.description or '' }}</small></td>
+      <td>{{ t.start_date }}</td>
+      <td class="{{ 'text-danger fw-bold' if t.status != 'Completed' and t.deadline < today }}">{{ t.deadline }}</td>
+      <td>{{ badge(t.status) }}</td>
+      <td>
+        <form method="post" action="{{ url_for('tasks.update_status', task_id=t.id) }}" class="d-flex gap-1">
+          <select name="status" class="form-select form-select-sm">
+            {% for s in ['Pending','In Progress','Completed'] %}<option {{ 'selected' if t.status == s }}>{{ s }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-sm btn-primary">Save</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">No tasks assigned to you.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

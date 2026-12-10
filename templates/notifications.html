@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block title %}Notifications {% endblock %}
+{% block content %}
+{{ page_head("Updates for you","Notifications")}}
+<div class="list-group">
+    {% for n in notifications %}
+    <div class="list-group-item {% if not n.id_read %}list-group-item-primary{% endif %}">
+        {{ n.message}}
+        <div><small class="text-muted">{{ n.created_on }}</small></div>
+    </div>
+    {% else %}
+    <div class="empty">No notification yet</div>
+    {% endfor %}
+</div>
+{% endblock %}

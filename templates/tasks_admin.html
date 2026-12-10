@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, badge %}
+{% block title %}Task tracking{% endblock %}
+{% block content %}
+{% call page_head("Daily work", "Tasks") %}
+  <a href="{{ url_for('tasks.add_task') }}" class="btn btn-primary">+ Assign task</a>
+{% endcall %}
+
+<h5>Progress per employee</h5>
+<div class="row g-3 mb-4">
+  {% for p in progress %}
+  <div class="col-md-4">
+    <div class="card"><div class="card-body">
+      <div class="d-flex justify-content-between">
+        <b>{{ p.name }}</b><small class="text-muted">{{ p.done }}/{{ p.total }} done</small>
+      </div>
+      <div class="progress mt-2"><div class="progress-bar" style="width: {{ (p.done * 100 / p.total)|round if p.total else 0 }}%"></div></div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <select name="employee" class="form-select"><option value="">All employees</option>
+      {% for e in employees %}<option value="{{ e.id }}" {{ 'selected' if emp_id == e.id|string }}>{{ e.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <select name="status" class="form-select"><option value="">All status</option>
+      {% for s in ['Pending','In Progress','Completed'] %}<option {{ 'selected' if status == s }}>{{ s }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Filter</button></div>
+</form>
+
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Task</th><th>Employee</th><th>Start</th><th>Deadline</th><th>Status</th><th>Completed on</th><th></th></tr></thead>
+  <tbody>
+  {% for t in tasks %}
+    <tr>
+      <td><b>{{ t.title }}</b><br><small class="text-muted">{{ t.description or '' }}</small></td>
+      <td>{{ t.name }}</td><td>{{ t.start_date }}</td>
+      <td class="{{ 'text-danger fw-bold' if t.status != 'Completed' and t.deadline < today }}">{{ t.deadline }}</td>
+      <td>{{ badge(t.status) }}</td><td>{{ t.completed_on or '-' }}</td>
+      <td class="text-end">
+        <form method="post" action="{{ url_for('tasks.delete_task', task_id=t.id) }}" onsubmit="return confirm('Delete this task?')">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="empty">No tasks.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

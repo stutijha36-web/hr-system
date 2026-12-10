@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head,stat_cards,badge %}
+{% block title %}My dashboard {% endblock %}
+{% block content %}
+{{ page_head ("Your day at a glance","WELCOME", ~session['name'].split( ' ')[0])}}
+
+{% for r in reminders %}<div class="reminder">{{r}}</div>{% endfor %}
+
+{{ stat_cards(stats)}}
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card-h-100"><div class="card-body">
+            <h5> Today's attendance</h5>
+            {% if today_row %}
+            <p class="mb-1">Checked in at <span class="big-time">{{today_row.check_in}}</span>{{ badge(today_row.status)}}</p>
+            <p>Check-out:<b>{{today_row.check_out or 'not yet' }}</b></p>
+        {% else %}
+            <p class="text-muted">You have not checked in today.</p>
+        {% endif %}
+        <a href="{{ url_for('attendance.my_attendance')}}" class="btn btn-primary btn-sm"> Open attendance</a>
+
+        </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+            <h5 >Latest notifications </h5>
+            <ul class="list-unstyled mb-0">
+                {% for n in latest %}
+                <li class="mb-2">{{n.message}}<br><small class="text-muted">{{n.created_on}}</small></li>
+                {% else %}
+                <li class="text-muted">Nothing yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

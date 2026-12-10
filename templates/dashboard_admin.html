@@ -1,0 +1,38 @@
+{%extends "base.html"%}
+{% from "macros.html" import page_head,stat_cards %}
+{% block title%} Admin Dashboard {% endblock %}
+{% block content %}
+{{page_head("Admin overview" ~session['name'].split('')[0])}}
+
+{{stat_cards(stats)}}
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card"><div class="card-body">
+            <h5>Pending lesve requests</h5>
+            <div clas="table-responsive"><table class="table">
+                <thead><tr><th>Employee</th><th>From</th><th>To</th><th>Days</th></tr></thead>
+                <tbody>
+                    {% for l in pending_leaves%}
+                    <tr><td>{{l.name}}</td><td>{{l.start_date}}</td><td>{{l.end_date}}</td><td>{{l.days}}</td></tr>
+                    {%else}
+                    <tr> <td colspan="4" class="empty">No pending request.All clear</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table></div>
+            <a href="{{url_for('leaves.admin_leaves',status='Pending')}}">Review leave Requests &arr;</a>
+            </div></div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card"><div class="card-body quick">
+            <h5>Quick actons</h5>
+            <a href="{{url_for('admin.add_employee)}}">Add an employee</a>
+            <a href="{{url_for('tasks.add_task')}}">Assign a task</a>
+            <a href="{{url_for('salary.admin_salary')}}">Generate salary slip..</a>
+            <a href="{{url_for('report.index')}}">Open reports</a>
+        
+          </div>
+        </div>
+    </div>
+</div>
+{%endblock%}

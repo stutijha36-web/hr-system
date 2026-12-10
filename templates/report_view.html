@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{{ page_head("Reports", title) }}
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-auto"><input type="month" name="month" value="{{ month }}" class="form-control"></div>
+  <div class="col-auto"><button class="btn btn-primary">Show</button></div>
+  <div class="col-auto"><a class="btn btn-outline-primary" href="{{ url_for('reports.view_report', name=name, month=month, export='excel') }}">Export Excel</a></div>
+  <div class="col-auto"><a class="btn btn-outline-danger" href="{{ url_for('reports.view_report', name=name, month=month, export='pdf') }}">Export PDF</a></div>
+  <div class="col-auto"><a class="btn btn-secondary" href="{{ url_for('reports.index') }}">Back</a></div>
+</form>
+
+<div class="table-responsive"><table class="table">
+  <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+  {% else %}<tr><td colspan="{{ headers|length }}" class="empty">No data for this month.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

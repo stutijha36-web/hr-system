@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, stat_cards %}
+{% block title %}Performance{% endblock %}
+{% block content %}
+{{ page_head("Insights", "Performance: " ~ person.name) }}
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-auto"><input type="month" name="month" value="{{ month }}" class="form-control"></div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Show month</button></div>
+</form>
+
+{{ stat_cards({
+  'Total tasks': m.total,
+  'Completed': m.completed,
+  'Pending': m.pending,
+  'On time': m.on_time,
+  'Completion': m.completion_pct ~ '%',
+  'Avg days to finish': (m.avg_days if m.avg_days is not none else '-'),
+  'Reports sent': m.reports,
+  'Attendance': m.present ~ '/' ~ m.working_days
+}) }}
+
+<div class="card mb-4"><div class="card-body">
+  <h5>Admin rating for {{ month }}</h5>
+  {% if is_admin %}
+  <form method="post" class="row g-2">
+    <input type="hidden" name="month" value="{{ month }}">
+    <div class="col-md-2">
+      <select name="rating" class="form-select" required>
+        <option value="">Rating</option>
+        {% for i in range(1, 6) %}<option value="{{ i }}" {{ 'selected' if m.rating == i }}>{{ i }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6"><input type="text" name="remarks" class="form-control" placeholder="Remarks" value="{{ m.remarks or '' }}"></div>
+    <div class="col-md-4 d-flex gap-2">
+      <button class="btn btn-primary">Save rating</button>
+      <a href="{{ url_for('performance.admin_performance', month=month) }}" class="btn btn-secondary">Back</a>
+    </div>
+  </form>
+  {% elif m.rating %}
+    <p class="mb-0"><span class="big-time">{{ m.rating }}/5</span> &nbsp; {{ m.remarks or '' }}</p>
+  {% else %}
+    <p class="text-muted mb-0">Not rated yet for this month.</p>
+  {% endif %}
+</div></div>
+
+<h5>Work reports in {{ month }}</h5>
+{% for r in reports %}
+<div class="card mb-2"><div class="card-body py-2">
+  <b>{{ r.report_date }}</b> <span class="text-muted">({{ r.hours_worked }} h)</span> &middot; {{ r.description }}
+</div></div>
+{% else %}
+<div class="empty">No reports this month.</div>
+{% endfor %}
+{% endblock %}

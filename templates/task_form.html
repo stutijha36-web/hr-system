@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block title %}Assign task{% endblock %}
+{% block content %}
+{{ page_head("Daily work", "Assign a task") }}
+<div class="card"><div class="card-body">
+<form method="post" class="row g-3">
+  <div class="col-md-6">
+    <label class="form-label">Employee</label>
+    <select name="assigned_to" class="form-select" required>
+      <option value="">Choose...</option>
+      {% for e in employees %}<option value="{{ e.id }}" {{ 'selected' if form.assigned_to == e.id|string }}>{{ e.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Task title</label>
+    <input type="text" name="title" class="form-control" value="{{ form.title or '' }}" required minlength="3">
+  </div>
+  <div class="col-12">
+    <label class="form-label">Description</label>
+    <textarea name="description" class="form-control" rows="3">{{ form.description or '' }}</textarea>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Start date</label>
+    <input type="date" name="start_date" class="form-control" value="{{ form.start_date or '' }}" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Deadline</label>
+    <input type="date" name="deadline" class="form-control" value="{{ form.deadline or '' }}" required>
+  </div>
+  <div class="col-12 d-flex gap-2">
+    <button class="btn btn-primary">Assign task</button>
+    <a href="{{ url_for('tasks.admin_tasks') }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+</div></div>
+{% endblock %}

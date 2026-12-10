@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block title %}Work reports{% endblock %}
+{% block content %}
+{{ page_head("Daily work", "Work reports") }}
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-auto"><input type="month" name="month" value="{{ month }}" class="form-control"></div>
+  <div class="col-auto">
+    <select name="employee" class="form-select"><option value="">All employees</option>
+      {% for e in employees %}<option value="{{ e.id }}" {{ 'selected' if emp_id == e.id|string }}>{{ e.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-primary">Filter</button></div>
+</form>
+
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Date</th><th>Employee</th><th>Hours</th><th>Description</th><th>Reviewed</th><th></th></tr></thead>
+  <tbody>
+  {% for r in reports %}
+    <tr>
+      <td>{{ r.report_date }}</td><td>{{ r.name }}</td><td>{{ r.hours_worked }}</td>
+      <td>{{ r.description[:70] }}{{ '...' if r.description|length > 70 }}</td>
+      <td>{% if r.admin_comment %}<span class="pill pill-ok">Yes</span>{% else %}<span class="pill pill-warn">Not yet</span>{% endif %}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('workreports.review_report', report_id=r.id) }}">Open</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">No reports for this month.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

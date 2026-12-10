@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block title %}Leaves requests {% endblock %}
+{% block content %}
+{{ page_head("Daily work","Leaves requests")}}
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-auto">
+        <select name="status" class="form-select">
+        <option value="">All requests</option>
+        {% for s in['Pending','Approved','Rejected']%}<option {{'selected' if status == s}}>{{s}}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-primary">Filter</button></div>
+</form>
+
+<div class="table-responsive"><table class="table align-middle">
+    <thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Decision</th></tr></thead>
+    <tbody>
+    {% for l in leaves %}
+    <tr>
+        <td>{{ l.name}}</td><td>{{l.type}}</td><td>{{l.start_date}}</td><td>{{l.end_date}}</td><td>{{l.date}}</td>
+        <td>{{l.reason}}</td><td>{{badge(l.status)}}</td>
+        <td>
+           {% if l.status == 'Pending' %}
+           <form method="post" action="{{ url_for('leaves.decide_leave',leave_id=l.id)}}" class="d-flex gap-1">
+            <input type="text" name="remark" class="form-control form-control-sm" placeholder="Remark" style="min-width:120px">
+            <button name="action" value="approve" class="btn btn-sm btn-success">Approve</button>
+            <button name="action" value="reject" class="btn btn-sm btn-danger">Reject</button>
+           </form>
+           { % else %}{{ l.admin_remark or '-'}}{% endif %}
+        </td>
+    </tr>
+    {% else %}
+        <tr><td colspan="8" class="empty">No leave requests</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

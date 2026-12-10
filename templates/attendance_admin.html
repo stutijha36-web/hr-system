@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block title %}Attendance records {% endblock %}
+{% block content %}
+{{ page_head("Daily work","Attendance records")}}
+
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-auto"><input type="month" name="month" value="{{ month }}" class="form-control"></div>
+    <div class="col-auto">
+        <select name="employee" class=""form-select>
+            <option value="">All employees</option>
+            {% for e in employees %}<option value="{{e.id}}"{{'selected' if emp_id == e.id|string}}>{{e.name}}</option>
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-primary">Filter</button></div>
+</form>
+
+<h5>Monthly summary for{{month}}</h5>
+<div class="table-responsive mb-4"><table class="table">
+    <thead><tr><th>Employee</th><th>Working days</th><th>Present</th><th>Late</th><th>Absent</th></tr></thead>
+    <tbody>
+    {% for s in summary %}
+    <tr><td>{{s.name}}</td><td>{{ s.working_days}}</td><td>{{s.present}}</td><td>{{s.late}}</td><td>{{s.absent}}</td></tr>
+    {% else %}
+    <tr><td colspan="5" class="empty">No employees yet</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+
+<h5>Daily records</h5>
+<div class="table-responsive"><table class="table">
+    <thead><tr><th>Date</th><th>Employee</th><th>Check-in</th><th>Check-out</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in records %}
+        <tr><td>{{ r.date}}</td><td>{{r.name}}</td><td>{{r.check_in}}</td><td>{{r.check_out or '-'}}</td><td>{{ badge(r.status) }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

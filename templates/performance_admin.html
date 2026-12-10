@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block title %}Employee performance{% endblock %}
+{% block content %}
+{{ page_head("Insights", "Employee performance") }}
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-auto"><input type="month" name="month" value="{{ month }}" class="form-control"></div>
+  <div class="col-auto"><button class="btn btn-primary">Show month</button></div>
+</form>
+
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Employee</th><th>Tasks</th><th>Completed</th><th>Pending</th><th>Completion</th><th>Avg days</th><th>Reports</th><th>Attendance</th><th>Rating</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td><b>{{ r.name }}</b></td><td>{{ r.total }}</td><td>{{ r.completed }}</td><td>{{ r.pending }}</td>
+      <td>{{ r.completion_pct }}%</td>
+      <td>{{ r.avg_days if r.avg_days is not none else '-' }}</td>
+      <td>{{ r.reports }}</td><td>{{ r.present }}/{{ r.working_days }}</td>
+      <td>{% if r.rating %}<span class="pill pill-ok">{{ r.rating }}/5</span>{% else %}-{% endif %}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('performance.performance_detail_admin', user_id=r.id, month=month) }}">Review</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="10" class="empty">No employees yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

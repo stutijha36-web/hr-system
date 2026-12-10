@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block title %}Employees{% endblock %}
+{% block content %}
+{% call page_head("People ","All employees")%}
+    <a href="{{ url_for('admin.add_employee')}}" class="btn btn-primary">+ Add employee</a>
+{% endcall %}
+
+<div class="table-responsive"><table class="table">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Designation</th><th>Phone</th><th>Joined</th></tr></thead>
+    <tbody>
+    {% for e in employees %}
+    <tr>
+        <td class="text-nowrap"><span class="avatar">{{ e.name[:1]}}</span>{{ e.name}}</td>
+        <td>{{ e.email }}</td>
+        <td><span >class="pill {{ 'pill-info' if e.role=='admin' else 'pill-idle'}}> {{e.role|capitalize}}</span></td>
+        <td>{{ e.department or '-'}}</td>
+        <td>{{ e.designation or '-'}}</td>
+        <td> {{ e.phone or '-'}}</td>
+        <td class="text-nowrap">{{ e.join_date or '-'}}</td>
+        <td class="text-nowrap text-end">
+            <a class="btn btn-sm btn-outline-primary" href="{{url_for('admin.edit_employee',user_id=e.id)}}">Edit</a>
+            <form method="post" class="d-inline" action="{{url_for('admin.delete_employee',user_id=e.id)}}"
+                onsubmit="return confirm('Delete {{e.name}} and all their records?')">
+            <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+        </td>
+    </tr>
+    </tbody>
+</table></div>
+{% endblock %}

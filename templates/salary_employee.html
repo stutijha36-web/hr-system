@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head, badge %}
+{% block title %}My salary{% endblock %}
+{% block content %}
+{{ page_head("Growth and pay", "My salary slips") }}
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Month</th><th>Present / Working</th><th>Net salary</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for s in slips %}
+    <tr>
+      <td><b>{{ s.month }}</b></td><td>{{ s.present_days }} / {{ s.working_days }}</td>
+      <td>{{ '%.2f'|format(s.net_salary) }}</td><td>{{ badge(s.status) }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('salary.view_slip', slip_id=s.id) }}">View slip</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">No salary slips yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

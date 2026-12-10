@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block title %}My attendance {% endblock %}
+{% block content %}
+{{ page_head("Your time","My attendance")}}
+
+<div class="card mb-4"><div class="card-body">
+    <h5>Today</h5>
+    {% if today_row %}
+     <p class="mb-3">
+        In <span class="big-time">{{ today_row.check_in}}</span>{{badge(today_row.status)}}
+        &nbsp;&nbsp; Out: <b>{{ today_row.check_out or 'not yet }}</b>
+
+     </p>
+    {% else %}
+        <p class="text-muted">You have not checked in yet</p>
+    {% endif %}
+    <div class="d-flex gap-2">
+        <form method="post" action="{{url_for('attendance.check_in')}}">
+            <button class="btn btn-primary" {{'disabled' if today_row}}>Check in</button>
+        </form>
+        <form method="post" action="{{url_for('attendance.check_out')}}">
+            <button class="btn btn-outline-danger"{{'disabled' if not today_row or today_row.check_out}}>Check out</button>
+        </form>
+    </div>
+    <p class="text-muted small mt-3 mb-0">Check-in after 9.30 is marked late</p>
+</div></div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto"><input type="month" name="month" value="{{month}}" class="form-control"></div>
+    <div class="col-auto"><button class="btn btn-outline-primary">Show month</button></div>
+</form>
+
+{{ stat_cards({'Working days':summary.working_days,'Present':summary.present,'Late':summary.late,'Absent':summary.absent})}}
+
+<div class="table-responsive"><table class="table">
+    <thead><tr><th>Date</th><th>Check-in</th><th>Check-out</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in records %}
+     <tr><td>{{r.date}}</td><td>{{r.check_in}}</td><td>{{r.check_out or '-'}}</td><td>{{ badge(r.status)}}</td></tr>
+    {% else %}
+        <tr><td colspan="4" class="empty">No records this month</td></tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}
