@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import page_head %}
+{% from "macros.html" import page_head, stat_cards, badge %}
 {% block title %}My attendance {% endblock %}
 {% block content %}
 {{ page_head("Your time","My attendance")}}
@@ -9,7 +9,7 @@
     {% if today_row %}
      <p class="mb-3">
         In <span class="big-time">{{ today_row.check_in}}</span>{{badge(today_row.status)}}
-        &nbsp;&nbsp; Out: <b>{{ today_row.check_out or 'not yet }}</b>
+        &nbsp;&nbsp; Out: <b>{{ today_row.check_out or 'not yet' }}</b>
 
      </p>
     {% else %}

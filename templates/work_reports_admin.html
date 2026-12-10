@@ -22,7 +22,7 @@
       <td>{{ r.report_date }}</td><td>{{ r.name }}</td><td>{{ r.hours_worked }}</td>
       <td>{{ r.description[:70] }}{{ '...' if r.description|length > 70 }}</td>
       <td>{% if r.admin_comment %}<span class="pill pill-ok">Yes</span>{% else %}<span class="pill pill-warn">Not yet</span>{% endif %}</td>
-      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('workreports.review_report', report_id=r.id) }}">Open</a></td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('workreport.review_report', report_id=r.id) }}">Open</a></td>
     </tr>
   {% else %}
     <tr><td colspan="6" class="empty">No reports for this month.</td></tr>

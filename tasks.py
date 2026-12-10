@@ -11,20 +11,26 @@ def admin_tasks():
     db=get_db()
     status=request.args.get("status","")
     emp_id=request.args.get("employee","")
-    sql="SELECT t.* ,u.name FROM tasks t JOIN users u ON u.id=t.assigned_to where 1=1"
+    sql="SELECT t.*, u.name FROM tasks t JOIN users u ON u.id=t.assigned_to WHERE 1=1"
     params=[]
-    if status in("Pending","in Progess","Complered"):
-        sql+="AND t.status=?"
-        params.append(status)
+    status_filter = "In Progess" if status == "In Progress" else status
+    if status_filter in ("Pending", "In Progess", "Completed"):
+        sql+=" AND t.status=?"
+        params.append(status_filter)
     if emp_id.isdigit():
-        sql+="AND t.assigned_to=?"
+        sql+=" AND t.assigned_to=?"
         params.append(emp_id)
-    tasks=db.execute(sql+"ORDER BY t.deadline",params).fetchall()
+    tasks=db.execute(sql+" ORDER BY t.deadline",params).fetchall()
     employees=db.execute("SELECT id,name FROM users WHERE role='employee' ORDER BY name").fetchall()
 
-    progess=db.execute("SELECT u.name,COUNT(t.id) AS total, COUNT(t.id) FILTER (WHERE t.status='Completed') AS done" "FROM users u LEFT JOIN tasks t ON t.assigned_to=u.id WHERE u.role='employee'" "GROUP BY u.id ORDER BY u.name").fetchall()
+    progress=db.execute(
+        "SELECT u.name, COUNT(t.id) AS total, "
+        "COALESCE(SUM(CASE WHEN t.status='Completed' THEN 1 ELSE 0 END), 0) AS done "
+        "FROM users u LEFT JOIN tasks t ON t.assigned_to=u.id "
+        "WHERE u.role='employee' GROUP BY u.id ORDER BY u.name"
+    ).fetchall()
 
-    return render_template("tasks_admin.html",tasks=tasks,employees=employees,progress=progess,status=status,emp_id=emp_id,today=date.today().isoformat())
+    return render_template("tasks_admin.html",tasks=tasks,employees=employees,progress=progress,status=status,emp_id=emp_id,today=date.today().isoformat())
 
 @bp.route("/admin/tasks/add",methods=["GET","POST"])
 @admin_required
@@ -72,7 +78,12 @@ def delete_task(task_id):
 @bp.route("/tasks")
 @employee_required
 def my_tasks():
-    rows=get_db.execute("SELECT * FROM tasks WHERE assigned_to=? ORDER BY" "CASE status WHEN 'Completed' THEN 1 ELSE 0 END, deadline",(session["user_id"],)).fetchall()
+    db = get_db()
+    rows = db.execute(
+        "SELECT * FROM tasks WHERE assigned_to=? "
+        "ORDER BY CASE status WHEN 'Completed' THEN 1 ELSE 0 END, deadline",
+        (session["user_id"],),
+    ).fetchall()
     return render_template("tasks_employee.html",tasks=rows,today=date.today().isoformat())
 
 

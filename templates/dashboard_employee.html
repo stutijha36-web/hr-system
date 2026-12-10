@@ -2,7 +2,7 @@
 {% from "macros.html" import page_head,stat_cards,badge %}
 {% block title %}My dashboard {% endblock %}
 {% block content %}
-{{ page_head ("Your day at a glance","WELCOME", ~session['name'].split( ' ')[0])}}
+{{ page_head("Your day at a glance", "WELCOME " ~ session['name'].split(' ')[0]) }}
 
 {% for r in reminders %}<div class="reminder">{{r}}</div>{% endfor %}
 

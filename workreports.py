@@ -39,10 +39,10 @@ def my_reports():
             db.execute("INSERT INTO work_reports(user_id,report_date,description,completed_tasks,pending_work,hours_worked)" "VALUES(?,?,?,?,?,?)",(uid,form["report_date"],form["description"],form["completed_tasks"],form["pending_work"],hours))
             db.commit()
             flash("Work report submitted","success")
-            return redirect(url_for("work_reports.my_reports"))
+            return redirect(url_for("workreport.my_reports"))
 
 
-    reports=db.execute("SELECT * FROM work_rpeorts WHERE user_id=? ORDER BY report_date DESC",(uid,)).fetchall()
+    reports=db.execute("SELECT * FROM work_reports WHERE user_id=? ORDER BY report_date DESC",(uid,)).fetchall()
     return render_template("work_reports_employee.html",reports=reports,form=form,today=date.today().isoformat())
 
 
@@ -54,12 +54,15 @@ def admin_reports():
     db=get_db()
     month=get_month(request.args.get("month"))
     emp_id=request.args.get("employee","")
-    sql=("SELECT w.*, u.name FROM work_reports w JOIN users u ON u.id=w.user_id" "WHERE LEFT (w.report_date,7)=?")
+    sql = (
+        "SELECT w.*, u.name FROM work_reports w JOIN users u ON u.id=w.user_id "
+        "WHERE substr(w.report_date, 1, 7)=?"
+    )
     params=[month]
     if emp_id.isdigit():
-        sql+="AND w.user=?"
+        sql+=" AND w.user_id=?"
         params.append(int(emp_id))
-    rows=db.execute(sql+"ORDER BY w.reports_date DESC",params).fetchall()
+    rows=db.execute(sql+" ORDER BY w.report_date DESC",params).fetchall()
     employees=db.execute("SELECT id,name FROM users WHERE role='employee' ORDER BY name").fetchall()
     return render_template("work_reports_admin.html",reports=rows,employees=employees,month=month,emp_id=emp_id)
 

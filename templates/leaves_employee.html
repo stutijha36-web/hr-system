@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% from "macros.html" import page_head %}
+{% from "macros.html" import page_head, badge %}
 {% block title %}My leaves {% endblock %}
 {% block content %}
 {% call page_head("Time off","My leaves")%}
-    <a href="{{url_for('leaves.apply_leaves')}}" class="btn btn-primary">Apply for leave</a>
+    <a href="{{url_for('leaves.apply_leave')}}" class="btn btn-primary">Apply for leave</a>
 {% endcall %}
 
 <h5>Leave balance this year</h5>

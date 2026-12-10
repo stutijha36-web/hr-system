@@ -12,7 +12,7 @@ def balances(db, user_id):
     rows = db.execute(
         "SELECT lt.id, lt.name, lt.days_allowed, "
         "COALESCE((SELECT SUM(days) FROM leave_requests lr WHERE lr.user_id=? AND lr.leave_type_id=lt.id "
-        "AND lr.status='Approved' AND LEFT(lr.start_date, 4)=?), 0) AS used "
+        "AND lr.status='Approved' AND substr(lr.start_date, 1, 4)=?), 0) AS used "
         "FROM leave_types lt ORDER BY lt.name", (user_id, year)).fetchall()
     return [{"id": r["id"], "name": r["name"], "allowed": r["days_allowed"], "used": r["used"],
              "left": r["days_allowed"] - r["used"]} for r in rows]

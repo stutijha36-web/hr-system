@@ -73,7 +73,7 @@ def to_pdf(title,headers,rows):
 @bp.route("/")
 @admin_required
 def index():
-    return render_template("reports_index.heml",reports=REPORTS)
+    return render_template("reports_index.html", reports=REPORTS)
 
 
 @bp.route("/<name>")

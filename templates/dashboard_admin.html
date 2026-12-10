@@ -2,7 +2,7 @@
 {% from "macros.html" import page_head,stat_cards %}
 {% block title%} Admin Dashboard {% endblock %}
 {% block content %}
-{{page_head("Admin overview" ~session['name'].split('')[0])}}
+{{ page_head("Admin overview", "WELCOME " ~ session['name'].split(' ')[0]) }}
 
 {{stat_cards(stats)}}
 
@@ -15,7 +15,7 @@
                 <tbody>
                     {% for l in pending_leaves%}
                     <tr><td>{{l.name}}</td><td>{{l.start_date}}</td><td>{{l.end_date}}</td><td>{{l.days}}</td></tr>
-                    {%else}
+                    {% else %}
                     <tr> <td colspan="4" class="empty">No pending request.All clear</td></tr>
                     {% endfor %}
                 </tbody>
@@ -26,10 +26,10 @@
         <div class="col-lg-4">
           <div class="card"><div class="card-body quick">
             <h5>Quick actons</h5>
-            <a href="{{url_for('admin.add_employee)}}">Add an employee</a>
+            <a href="{{ url_for('admin.add_employee') }}">Add an employee</a>
             <a href="{{url_for('tasks.add_task')}}">Assign a task</a>
             <a href="{{url_for('salary.admin_salary')}}">Generate salary slip..</a>
-            <a href="{{url_for('report.index')}}">Open reports</a>
+            <a href="{{ url_for('reports.index') }}">Open reports</a>
         
           </div>
         </div>

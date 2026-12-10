@@ -13,7 +13,7 @@
     <tr>
         <td class="text-nowrap"><span class="avatar">{{ e.name[:1]}}</span>{{ e.name}}</td>
         <td>{{ e.email }}</td>
-        <td><span >class="pill {{ 'pill-info' if e.role=='admin' else 'pill-idle'}}> {{e.role|capitalize}}</span></td>
+        <td><span class="pill {{ 'pill-info' if e.role == 'admin' else 'pill-idle' }}">{{ e.role|capitalize }}</span></td>
         <td>{{ e.department or '-'}}</td>
         <td>{{ e.designation or '-'}}</td>
         <td> {{ e.phone or '-'}}</td>
@@ -26,6 +26,7 @@
         </form>
         </td>
     </tr>
+    {% endfor %}
     </tbody>
 </table></div>
 {% endblock %}

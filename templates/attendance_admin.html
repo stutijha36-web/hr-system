@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import page_head %}
+{% from "macros.html" import page_head, badge %}
 {% block title %}Attendance records {% endblock %}
 {% block content %}
 {{ page_head("Daily work","Attendance records")}}
@@ -8,9 +8,10 @@
 <form method="get" class="row g-2 mb-4">
     <div class="col-auto"><input type="month" name="month" value="{{ month }}" class="form-control"></div>
     <div class="col-auto">
-        <select name="employee" class=""form-select>
+        <select name="employee" class="form-select">
             <option value="">All employees</option>
             {% for e in employees %}<option value="{{e.id}}"{{'selected' if emp_id == e.id|string}}>{{e.name}}</option>
+            {% endfor %}
         </select>
     </div>
     <div class="col-auto"><button class="btn btn-primary">Filter</button></div>
