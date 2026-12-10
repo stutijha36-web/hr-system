@@ -4,7 +4,7 @@ from flask import g
 from werkzeug.security import generate_password_hash
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "hr.db")
+DB_PATH = "/tmp/hr.db"
 
 
 def get_db():
