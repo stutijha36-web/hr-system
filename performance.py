@@ -47,7 +47,7 @@ def admin_performance():
     rows=[{"id":e["id"],"name":e["name"],**performance_metrics(db,e["id"],month)}for e in employees]
     return render_template("performance_admin.html",rows=rows,month=month)
 
-@bp.route("/admin?performance/<int:user_id>",methods=["GET","POST"])
+@bp.route("/admin/performance/<int:user_id>",methods=["GET","POST"])
 @admin_required
 def performance_detail_admin(user_id):
     db=get_db()
@@ -58,21 +58,44 @@ def performance_detail_admin(user_id):
         return redirect(url_for("performance.admin_performance"))
 
     if request.method=="POST":
-        remarks=request.form.get("remarks,"" ").strip()
-        rating=request.form.get("rating"," ")
+        remarks=request.form.get("remarks", "").strip()
+        rating=request.form.get("rating", "")
         if not rating.isdigit()or not 1<= int(rating)<=5:
             flash("Rating must be a number between 1 to 5","danger")
         else:
-            db.execute("INSERT INTO performance_reviews(user_id,month,rating,remarks,reviewed_on)" "VALUES(?,?,?,?,?) ON CONFLICT(user_id,month) DO UPDATE SET" "rating=excluded.rating,remarks=ecxluded.remarks,reviewed_on=excluded.reviewed_on",
-            (user_id,month,int(rating),remarks,date.today().isoformat()))
+            db.execute(
+                "INSERT INTO performance_reviews "
+                "(user_id, month, rating, remarks, reviewed_on) "
+                "VALUES (?, ?, ?, ?, ?) "
+                "ON CONFLICT(user_id, month) DO UPDATE SET "
+                "rating=excluded.rating, remarks=excluded.remarks, "
+                "reviewed_on=excluded.reviewed_on",
+                (user_id, month, int(rating), remarks, date.today().isoformat()),
+            )
 
-            notify(db,user_id,f"Your performance rating for{month}is {rating}/5")
+            notify(db,user_id,f"Your performance rating for {month} is {rating}/5")
             db.commit()
-            flash("Rating saved","success")
-            return redirect(url_for("performance.performance_detail_admin",user_id=user_id,month=month))
+            flash("Rating saved", "success")
+            return redirect(url_for(
+                "performance.performance_detail_admin",
+                user_id=user_id,
+                month=month,
+            ))
 
-        reports=db.execute("SELECT * FROM work_reports WHERE user _id=? AND LEFT(report_date,7)=?" "ORDER BY report_date DESC",(user_id,month)).fetchall()
-        return render_template("performance_detail.html", is_admin=True,person=user,month=month,m=performance_metrics(db,user_id,month),reports=reports)
+    reports = db.execute(
+        "SELECT * FROM work_reports "
+        "WHERE user_id=? AND substr(report_date, 1, 7)=? "
+        "ORDER BY report_date DESC",
+        (user_id, month),
+    ).fetchall()
+    return render_template(
+        "performance_detail.html",
+        is_admin=True,
+        person=user,
+        month=month,
+        m=performance_metrics(db, user_id, month),
+        reports=reports,
+    )
 
 
 #employee
