@@ -48,7 +48,7 @@ def add_task():
         start,deadline=parse_date(form["start_date"]),parse_date(form["deadline"])
         if start is None or deadline is None:
             errors.append("Enter a valid start and deadline date!!")
-        if deadline<start:
+        if start is not None and deadline is not None and deadline<start:
             errors.append("Deadline can't be before the start date")
 
         if errors:
@@ -60,7 +60,7 @@ def add_task():
             db.commit()
             flash("Task assigned","success")
             return redirect(url_for("tasks.admin_tasks"))
-        return render_template("task_form.html",employees=employees,form=form)
+    return render_template("task_form.html",employees=employees,form=form)
 
 
 
