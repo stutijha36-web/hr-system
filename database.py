@@ -203,6 +203,47 @@ def migrate_legacy_schema(db):
                 "RENAME COLUMN allowance TO allowances"
             )
 
+    if table_exists(db, "salary_slips"):
+
+        salary_slip_columns = {
+            row[1].lower()
+            for row in db.execute("PRAGMA table_info(salary_slips)")
+        }
+
+        if "genearated_on" in salary_slip_columns:
+
+            if "generated_on" in salary_slip_columns:
+
+                db.execute(
+                    "UPDATE salary_slips "
+                    "SET generated_on = genearated_on "
+                    "WHERE genearated_on != ''"
+                )
+
+                db.execute(
+                    "ALTER TABLE salary_slips "
+                    "DROP COLUMN genearated_on"
+                )
+
+            else:
+
+                db.execute(
+                    "ALTER TABLE salary_slips "
+                    "RENAME COLUMN genearated_on TO generated_on"
+                )
+
+        elif "generated_on" not in salary_slip_columns:
+
+            db.execute(
+                "ALTER TABLE salary_slips "
+                "ADD COLUMN generated_on TEXT NOT NULL DEFAULT ''"
+            )
+
+            db.execute(
+                "UPDATE salary_slips "
+                "SET generated_on = date('now') "
+                "WHERE generated_on = ''"
+            )
 
 
 def init_db():
