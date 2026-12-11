@@ -1,4 +1,6 @@
 
+import os
+
 from flask import Flask, redirect, url_for, session
 from database import close_db, init_db, get_db
 
@@ -14,34 +16,64 @@ import salary
 import reports
 import notifications
 
+
 app = Flask(__name__)
 
-app.secret_key = "change-this-to-any-long-random-text"
+# Use an environment variable for the production secret key.
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "hr-system-development-secret-change-this"
+)
 
+# Close database connection after every request.
 app.teardown_appcontext(close_db)
 
-# Register all blueprints
-for module in (
-    auth, dashboard, admin, attendance, leaves, tasks,
-    workreports, performance, salary, reports, notifications
-):
+
+# Register all application blueprints.
+modules = (
+    auth,
+    dashboard,
+    admin,
+    attendance,
+    leaves,
+    tasks,
+    workreports,
+    performance,
+    salary,
+    reports,
+    notifications
+)
+
+for module in modules:
     app.register_blueprint(module.bp)
 
 
+# Make unread notification count available in templates.
 @app.context_processor
 def inject_unread_count():
 
     if "user_id" in session:
-        n = get_db().execute(
-            "SELECT COUNT(*) FROM notifications WHERE user_id=? AND is_read=0",
-            (session["user_id"],)
-        ).fetchone()[0]
+        try:
+            result = get_db().execute(
+                """
+                SELECT COUNT(*)
+                FROM notifications
+                WHERE user_id = ? AND is_read = 0
+                """,
+                (session["user_id"],)
+            ).fetchone()
 
-        return {"unread_count": n}
+            return {"unread_count": result[0]}
+
+        except Exception as error:
+            app.logger.exception(
+                "Unable to fetch unread notifications: %s", error
+            )
 
     return {"unread_count": 0}
 
 
+# Homepage.
 @app.route("/")
 def index():
 
