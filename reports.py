@@ -12,8 +12,19 @@ from performance import performance_metrics
 bp=Blueprint("reports",__name__)
 
 def report_employees(db,month):
-    rows=db.execute("SELECT u.name,u.email,u.role,COALESCE(d.name,'_'),COALESECE(u.designation,'_')," "COALESECE(u.phone,'_'),COALESECE(u.join_date,'-') FROM users u" "LEFT JOIN departments d ON d.id=u.department_id ORDER BY u.name" ).fetchall()
-    return ["Name","Email","Role","Department","Designation","Phone","Joined"],[tuple(r) for r in rows]
+    rows = db.execute(
+        """
+        SELECT u.name, u.email, u.role, COALESCE(d.name, '_'),
+               COALESCE(u.designation, '_'), COALESCE(u.phone, '_'),
+               COALESCE(u.join_date, '-')
+        FROM users u
+        LEFT JOIN departments d ON d.id = u.department_id
+        ORDER BY u.name
+        """
+    ).fetchall()
+    return ["Name", "Email", "Role", "Department", "Designation", "Phone", "Joined"], [
+        tuple(row) for row in rows
+    ]
 
 def report_attendance(db,month):
     rows=[]
