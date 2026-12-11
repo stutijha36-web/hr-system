@@ -9,10 +9,11 @@ from database import get_db
 from helpers import admin_required, get_month, attendance_summary
 from performance import performance_metrics
 
+
 bp = Blueprint("reports", __name__, url_prefix="/admin/reports")
 
 
-# Each report function returns (column headings, list of rows)
+
 def report_employees(db, month):
     rows = db.execute("SELECT u.name, u.email, u.role, COALESCE(d.name,'-'), COALESCE(u.designation,'-'), "
                       "COALESCE(u.phone,'-'), COALESCE(u.join_date,'-') FROM users u "
@@ -31,14 +32,14 @@ def report_attendance(db, month):
 def report_leaves(db, month):
     rows = db.execute("SELECT u.name, lt.name, lr.start_date, lr.end_date, lr.days, lr.status FROM leave_requests lr "
                       "JOIN users u ON u.id = lr.user_id JOIN leave_types lt ON lt.id = lr.leave_type_id "
-                      "WHERE LEFT(lr.start_date, 7)=? ORDER BY lr.start_date", (month,)).fetchall()
+                      "WHERE substr(lr.start_date, 1, 7)=? ORDER BY lr.start_date", (month,)).fetchall()
     return ["Employee", "Type", "From", "To", "Days", "Status"], [tuple(r) for r in rows]
 
 
 def report_tasks(db, month):
     rows = db.execute("SELECT t.title, u.name, t.start_date, t.deadline, t.status, COALESCE(t.completed_on,'-') "
                       "FROM tasks t JOIN users u ON u.id = t.assigned_to "
-                      "WHERE LEFT(t.deadline, 7)=? ORDER BY t.deadline", (month,)).fetchall()
+                      "WHERE substr(t.deadline, 1, 7)=? ORDER BY t.deadline", (month,)).fetchall()
     return ["Task", "Employee", "Start", "Deadline", "Status", "Completed On"], [tuple(r) for r in rows]
 
 
