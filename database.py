@@ -262,7 +262,7 @@ def init_db():
         )
 
         existing_tables = {
-            row[0]
+            row[0].lower()
             for row in db.execute(
                 """
                 SELECT name
